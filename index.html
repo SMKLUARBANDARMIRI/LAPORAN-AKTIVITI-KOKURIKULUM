@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>PROTOTYPE 2</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ms" class="h-full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Aktiviti - SMK Luar Bandar Miri</title>
+
+  <!-- Skrip & Fon Luaran -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Semua Gaya CSS Digabungkan -->
+  <style>
+    :root {
+      --primary-green: #0d7c3d;
+      --light-green: #e8f5e9;
+      --dark-green: #064d27;
+      --white: #ffffff;
+      --gray-text: #374151;
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      box-sizing: border-box;
+    }
+
+    .font-heading {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 15mm 20mm;
+      margin: 0 auto;
+      background: white;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Gaya untuk cetakan */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      .print-break {
+        page-break-after: always;
+      }
+
+      body,
+      .min-h-full {
+        background: white;
+      }
+
+      .a4-page {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        min-height: 100%;
+      }
+    }
+
+    /* Gaya untuk skrin kecil */
+    @media screen and (max-width: 800px) {
+      .a4-page {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+    }
+
+    /* Gaya Jadual */
+    .table-aktiviti th,
+    .table-aktiviti td {
+      border: 1.5px solid var(--primary-green);
+      padding: 10px 12px;
+    }
+
+    .table-aktiviti th {
+      background: var(--primary-green);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Gaya Input */
+    .input-field {
+      border-bottom: 2px dotted var(--primary-green);
+      background: transparent;
+      padding: 4px 8px;
+      min-width: 200px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-bottom-style: solid;
+      background: var(--light-green);
+    }
+
+    /* Gaya QR Code & Tandatangan */
+    .qr-placeholder {
+      width: 80px;
+      height: 80px;
+      border: 2px dashed var(--primary-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--light-green);
+    }
+
+    .signature-line {
+      border-top: 1.5px solid var(--dark-green);
+      width: 200px;
+      margin-top: 50px;
+    }
+
+    /* Gaya Butang */
+    .btn-primary {
+      background: var(--primary-green);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-green);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary-green);
+      border: 2px solid var(--primary-green);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--light-green);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary:focus {
+      outline: 2px solid var(--primary-green);
+      outline-offset: 2px;
+    }
+
+    /* Gaya Notifikasi (Toast) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast-success {
+      background: var(--primary-green);
+    }
+
+    .toast-error {
+      background: #dc2626;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body class="h-full bg-gray-100 overflow-auto">
+
+  <div class="min-h-full py-6 px-4">
+    <!-- Barisan Butang Tindakan -->
+    <div class="no-print max-w-4xl mx-auto mb-4 flex flex-wrap gap-3 justify-between items-center">
+      <div class="flex gap-2 flex-wrap">
+        <button onclick="saveToGoogleSheet()" id="saveBtn" class="btn-primary flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+          <span id="saveBtnText">Hantar ke Google Sheet</span>
+        </button>
+        <button onclick="clearForm()" class="btn-secondary">
+          <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg> Borang Baru
+        </button>
+      </div>
+      <button onclick="window.print()" class="btn-secondary">
+        <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg> Cetak
+      </button>
+    </div>
+
+    <!-- Templat Laporan A4 -->
+    <div class="a4-page" id="reportPage">
+      <!-- Header -->
+      <header class="flex items-start justify-between mb-6 pb-4" style="border-bottom: 3px solid var(--primary-green);">
+        <div class="flex items-center gap-4">
+
+          <!-- LOGO TELAH DIGANTIKAN DI SINI -->
+          <img src="https://i.ibb.co/sdH2FjLd/LOGO.jpg" alt="LOGO" class="w-20 h-20 object-contain">
+
+          <div>
+            <h1 id="schoolNameDisplay" class="font-heading font-bold text-xl" style="color: var(--primary-green);">SMK LUAR BANDAR MIRI</h1>
+            <p class="text-sm" style="color: var(--gray-text);">Jalan Miri-Bintulu, 98000 Miri, Sarawak</p>
+            <p class="text-sm font-medium" style="color: var(--dark-green);">Kementerian Pendidikan Malaysia</p>
+          </div>
+        </div>
+        <div class="text-center">
+          <div class="qr-placeholder">
+            <svg class="w-10 h-10" style="color: var(--primary-green);" fill="currentColor" viewbox="0 0 24 24">
+              <path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM13 13h2v2h-2zM15 15h2v2h-2zM13 17h2v2h-2zM17 13h2v2h-2zM19 15h2v2h-2zM17 17h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z" />
+            </svg>
+          </div>
+          <p class="text-xs mt-1" style="color: var(--gray-text);">QR Code</p>
+        </div>
+      </header>
+
+      <!-- Tajuk Laporan -->
+      <div class="text-center mb-6">
+        <h2 id="reportTitleDisplay" class="font-heading font-bold text-2xl tracking-wide" style="color: var(--primary-green);">LAPORAN AKTIVITI</h2>
+        <p class="text-sm" style="color: var(--gray-text);">Kelab / Persatuan / Unit Beruniform</p>
+      </div>
+
+      <!-- Maklumat Laporan -->
+      <div class="mb-6 p-4 rounded-lg" style="background: var(--light-green);">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex items-center gap-2">
+            <label class="font-semibold whitespace-nowrap" style="color: var(--dark-green);">Nama Kelab/Persatuan:</label>
+            <input type="text" id="namaKelab" class="input-field flex-1" placeholder="Contoh: Kelab Sains">
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="font-semibold whitespace-nowrap" style="color: var(--dark-green);">Tarikh:</label>
+            <input type="date" id="tarikh" class="input-field flex-1">
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="font-semibold whitespace-nowrap" style="color: var(--dark-green);">Perjumpaan Ke:</label>
+            <input type="text" id="perjumpaan" class="input-field w-24" placeholder="1">
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="font-semibold whitespace-nowrap" style="color: var(--dark-green);">Tahun:</label>
+            <input type="text" id="tahun" class="input-field w-24" placeholder="2026">
+          </div>
+        </div>
+      </div>
+
+      <!-- Jadual Aktiviti -->
+      <div class="mb-6">
+        <h3 class="font-heading font-semibold text-lg mb-3" style="color: var(--primary-green);">Laporan Aktiviti</h3>
+        <table class="table-aktiviti w-full border-collapse">
+          <thead>
+            <tr>
+              <th class="w-24 text-left">Masa</th>
+              <th class="text-left">Aktiviti / Perkara</th>
+            </tr>
+          </thead>
+          <tbody id="aktivitiBody">
+            <tr>
+              <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="8:00 AM"></td>
+              <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="Pendaftaran kehadiran ahli"></td>
+            </tr>
+            <tr>
+              <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="8:15 AM"></td>
+              <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="Bacaan doa dan nyanyian lagu"></td>
+            </tr>
+            <tr>
+              <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="8:30 AM"></td>
+              <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="Aktiviti utama"></td>
+            </tr>
+            <tr>
+              <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="9:30 AM"></td>
+              <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="Perbincangan dan rumusan"></td>
+            </tr>
+            <tr>
+              <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="10:00 AM"></td>
+              <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="Penutup dan bersurai"></td>
+            </tr>
+          </tbody>
+        </table>
+        <button onclick="addRow()" class="no-print mt-2 text-sm flex items-center gap-1 hover:underline" style="color: var(--primary-green);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg> Tambah Baris
+        </button>
+      </div>
+
+      <!-- Bahagian Refleksi -->
+      <div class="mb-6">
+        <h3 class="font-heading font-semibold text-lg mb-3" style="color: var(--primary-green);">Refleksi / Penilaian</h3>
+        <div class="border-2 rounded-lg p-3" style="border-color: var(--primary-green); min-height: 100px;">
+          <textarea id="refleksi" class="w-full h-24 outline-none resize-none bg-transparent" placeholder="Tuliskan refleksi atau penilaian aktiviti yang dijalankan..."></textarea>
+        </div>
+      </div>
+
+      <!-- Bahagian Tandatangan -->
+      <div class="mt-8 flex justify-between items-end print-break">
+        <div>
+          <p class="text-sm mb-1" style="color: var(--gray-text);">Disediakan oleh:</p>
+          <div class="signature-line"></div>
+          <p class="mt-2 font-semibold" style="color: var(--dark-green);">Setiausaha</p>
+          <p class="text-sm" style="color: var(--gray-text);">Tarikh: _______________</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm mb-1" style="color: var(--gray-text);">Disahkan oleh:</p>
+          <div class="signature-line mx-auto"></div>
+          <input type="text" id="guruPenasihat" class="input-field text-center mt-2" placeholder="Nama Guru Penasihat">
+          <p class="font-semibold" style="color: var(--dark-green);">Guru Penasihat</p>
+          <p class="text-sm" style="color: var(--gray-text);">Tarikh: _______________</p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-8 pt-4 text-center text-xs" style="border-top: 1px solid var(--primary-green); color: var(--gray-text);">
+        <p>© 2026 SMK Luar Bandar Miri. Hak Cipta Terpelihara - Cikgu Khazmirin</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Elemen untuk Notifikasi (Toast) -->
+  <div id="toastContainer"></div>
+
+  <!-- Semua Skrip JavaScript Digabungkan -->
+  <script>
+    // URL Google Sheet (sila gantikan dengan URL anda sendiri jika perlu)
+    const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzAw7tW7lWD3RIjI0_dBWjViYnCmc2dNuDWiaA5BTvmZ01mtnMgClWqzHz20FGiQNFrzw/exec';
+    // Fungsi untuk menghantar data ke Google Sheet
+    async function saveToGoogleSheet() {
+      const namaKelab = document.getElementById('namaKelab').value.trim();
+      const tarikh = document.getElementById('tarikh').value;
+      const perjumpaan = document.getElementById('perjumpaan').value.trim();
+      const tahun = document.getElementById('tahun').value.trim();
+      const refleksi = document.getElementById('refleksi').value.trim();
+      const guruPenasihat = document.getElementById('guruPenasihat').value.trim();
+      if (!namaKelab) {
+        showToast('Sila masukkan nama kelab/persatuan', 'error');
+        return;
+      }
+      const aktivitiRows = [];
+      const rows = document.querySelectorAll('#aktivitiBody tr');
+      rows.forEach((row, index) => {
+        const masa = row.querySelector('.masa-input').value.trim();
+        const aktiviti = row.querySelector('.aktiviti-input').value.trim();
+        if (masa || aktiviti) {
+          aktivitiRows.push({
+            bil: index + 1,
+            masa: masa,
+            aktiviti: aktiviti
+          });
+        }
+      });
+      const saveBtn = document.getElementById('saveBtn');
+      const saveBtnText = document.getElementById('saveBtnText');
+      saveBtn.disabled = true;
+      saveBtnText.textContent = 'Menghantar...';
+      try {
+        const dataToSend = {
+          nama_kelab: namaKelab,
+          tarikh: tarikh,
+          perjumpaan_ke: perjumpaan,
+          tahun: tahun,
+          refleksi: refleksi,
+          guru_penasihat: guruPenasihat,
+          aktiviti_rows: aktivitiRows,
+          timestamp: new Date().toLocaleString('ms-MY')
+        };
+        // Hantar sebagai format JSON
+        // Menggunakan mode 'no-cors' kerana Google Apps Script sering memerlukannya
+        const response = await fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(dataToSend)
+        });
+        showToast('✓ Semua data berjaya dihantar ke Google Sheet!', 'success');
+        setTimeout(() => {
+          clearForm();
+        }, 1500);
+      } catch (error) {
+        console.error('Ralat:', error);
+        showToast('Ralat berlaku semasa menghantar. Sila cuba lagi.', 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtnText.textContent = 'Hantar ke Google Sheet';
+      }
+    }
+    // Fungsi untuk membuat baris aktiviti baru
+    function createActivityRow(masa = '', aktiviti = '') {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+                <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="0:00 AM" value="${masa}"></td>
+                <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="Aktiviti..." value="${aktiviti}"></td>
+            `;
+      return row;
+    }
+    // Fungsi untuk menambah baris ke dalam jadual
+    function addRow() {
+      const tbody = document.getElementById('aktivitiBody');
+      tbody.appendChild(createActivityRow());
+    }
+    // Fungsi untuk mengosongkan borang
+    function clearForm() {
+      document.getElementById('namaKelab').value = '';
+      document.getElementById('tarikh').value = '';
+      document.getElementById('perjumpaan').value = '';
+      document.getElementById('tahun').value = '';
+      document.getElementById('refleksi').value = '';
+      document.getElementById('guruPenasihat').value = '';
+      const tbody = document.getElementById('aktivitiBody');
+      tbody.innerHTML = '';
+      // Tambah semula 5 baris kosong sebagai permulaan
+      const defaultPlaceholders = [{
+          masa: "8:00 AM",
+          aktiviti: "Pendaftaran kehadiran ahli"
+        },
+        {
+          masa: "8:15 AM",
+          aktiviti: "Bacaan doa dan nyanyian lagu"
+        },
+        {
+          masa: "8:30 AM",
+          aktiviti: "Aktiviti utama"
+        },
+        {
+          masa: "9:30 AM",
+          aktiviti: "Perbincangan dan rumusan"
+        },
+        {
+          masa: "10:00 AM",
+          aktiviti: "Penutup dan bersurai"
+        }
+      ];
+      defaultPlaceholders.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+                    <td><input type="text" class="w-full outline-none bg-transparent masa-input" placeholder="${item.masa}"></td>
+                    <td><input type="text" class="w-full outline-none bg-transparent aktiviti-input" placeholder="${item.aktiviti}"></td>
+                `;
+        tbody.appendChild(row);
+      });
+      showToast('Borang telah dikosongkan', 'success');
+    }
+    // Fungsi untuk memaparkan notifikasi (toast)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
